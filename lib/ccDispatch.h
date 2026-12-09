@@ -34,6 +34,30 @@
     #define dispatch_once_t  INIT_ONCE
     typedef void (*dispatch_function_t)(void *);
     void cc_dispatch_once(dispatch_once_t *predicate, void *context, dispatch_function_t function);
+#elif defined(__ppc__)
+    // The ppc slice targets Mac OS X 10.5, which has no libdispatch (it came with 10.6): the once-only
+    // initialisation is built on the atomic operations of libSystem, with dispatch_once_f's contract: the first
+    // caller runs the function, and every caller returns after it has finished.
+    #include <libkern/OSAtomic.h>
+    #include <sched.h>
+    typedef long dispatch_once_t;
+    typedef void (*dispatch_function_t)(void *);
+    static inline void cc_dispatch_once(dispatch_once_t *predicate, void *context, dispatch_function_t function)
+    {
+        volatile int32_t *state = (volatile int32_t *)predicate; // long is 32 bits on ppc
+        if (*state == -1) {
+            OSMemoryBarrier();
+            return;
+        }
+        if (OSAtomicCompareAndSwap32Barrier(0, 1, state)) {
+            function(context);
+            OSAtomicCompareAndSwap32Barrier(1, -1, state);
+        } else {
+            while (*state != -1)
+                sched_yield();
+            OSMemoryBarrier();
+        }
+    }
 #else
     #include <dispatch/dispatch.h>
     #define cc_dispatch_once(predicate, context, function) dispatch_once_f(predicate, context, function)

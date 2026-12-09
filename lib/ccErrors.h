@@ -35,7 +35,12 @@
 #define CC_NONULLPARM(X) if(NULL==(X)) return kCCParamError
 #define CC_NONULLPARMRETNULL(X) if(NULL==(X)) return NULL
 
+#if defined(__ppc__)
+// Mac OS X 10.5 has no os_log (it came with macOS 10.12): the failure is reported by the return value only
+#define CC_FAILURE_LOG(...)  ((void)0)
+#else
 #define CC_FAILURE_LOG(fmt, ...)  os_log(OS_LOG_TYPE_FAULT, __FUNCTION__ ## "  " ## fmt , __VA_ARGS__)
+#endif
 #define CC_ABORT()      abort()
 
 
