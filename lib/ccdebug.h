@@ -41,7 +41,7 @@
 #endif
 
 
-#ifdef DIAGNOSTIC
+#if defined(DIAGNOSTIC) && !defined(__ppc__) // no os_log on Mac OS X 10.5, the ppc target
     #include <os/log.h>
     #define CC_DEBUG_LOG(lvl,fmt, ...)      os_log(OS_LOG_TYPE_DEBUG, __FUNCTION__ ## "  " ## fmt , __VA_ARGS__)
 #else

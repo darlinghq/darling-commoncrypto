@@ -28,7 +28,7 @@
 #ifndef CCGLOBALS_H
 #define CCGLOBALS_H
 
-#if defined(_MSC_VER) || defined(__ANDROID__)
+#if defined(_MSC_VER) || defined(__ANDROID__) || defined(__ppc__) // no os_log or os_assumes on Mac OS X 10.5, the ppc target
 #else
 #include <os/log.h>
 #include <os/assumes.h>
@@ -43,7 +43,7 @@
 #include <CommonNumerics/CommonCRC.h>
 #include <CommonCrypto/CommonDigestSPI.h>
 
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(__ppc__)
     #define _LIBCOMMONCRYPTO_HAS_ALLOC_ONCE 0
 #elif __has_include(<os/alloc_once_private.h>)
         #include <os/alloc_once_private.h>
