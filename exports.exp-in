@@ -50,6 +50,18 @@ _CCCKGContributorCommit
 _CCCKGOwnerGenerateShare
 _CCCKGContributorFinish
 _CCCKGOwnerFinish
+_CCCKG2ParamsP224Sha256Version2
+_CCCKG2GetCommitmentSize
+_CCCKG2GetShareSize
+_CCCKG2GetOpeningSize
+_CCCKG2ContributorCreate
+_CCCKG2ContributorDestroy
+_CCCKG2OwnerCreate
+_CCCKG2OwnerDestroy
+_CCCKG2ContributorCommit
+_CCCKG2OwnerGenerateShare
+_CCCKG2ContributorFinish
+_CCCKG2OwnerFinish
 _CCCreateBigNum
 _CCCrypt
 _CCCryptorAddParameter
@@ -86,11 +98,6 @@ _CCCryptorUpdate
 _CCDHComputeKey
 _CCDHCreate
 _CCDHGenerateKey
-_CCDHParametersCreateFromData
-_CCDHParametersCreateFromPKCS3
-_CCDHParametersPKCS3EncodeLength
-_CCDHParametersPKCS3Encode
-_CCDHParametersRelease
 _CCDHRelease
 _CCDeriveKey
 _CCHKDFExtract
@@ -163,6 +170,7 @@ _CCRSACryptorGeneratePair
 _CCRSACryptorCreatePublicKeyFromPrivateKey
 _CCRSACryptorGetPublicKeyFromPrivateKey
 _CCRSACryptorImport
+_CCRSACryptorRecoverPrivateKey
 _CCRSACryptorRelease
 _CCRSACryptorSign
 _CCRSACryptorVerify
@@ -216,8 +224,6 @@ _ccDRBGGetRngState
 _ccDevRandomGetRngState
 _kCCRandomDefault
 _kCCRandomDevRandom
-_kCCDHRFC2409Group2
-_kCCDHRFC3526Group5
 _CCDigestBlockSize
 _MD5Final
 _CNCRC
