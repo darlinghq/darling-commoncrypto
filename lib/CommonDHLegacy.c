@@ -129,13 +129,16 @@ CCDHParametersRelease(CCDHParameters parameters)
     if(parameters == legacyGroup5) return;
 
     pthread_mutex_lock(&liveSetsLock);
-    for (CCDHParmSet *link = &liveSets; *link != NULL; link = &(*link)->next) {
-        if (*link == parameters) {
-            *link = parameters->next;
-            break;
-        }
+    CCDHParmSet *link = &liveSets;
+    while (*link != NULL && *link != parameters) {
+        link = &(*link)->next;
+    }
+    const int live = *link != NULL;
+    if (live) {
+        *link = parameters->next;
     }
     pthread_mutex_unlock(&liveSetsLock);
+    if (!live) return;
 
     if(parameters->malloced) {
         free((ccdh_gp_t)parameters->gp); //const is discarded in retval->gp
