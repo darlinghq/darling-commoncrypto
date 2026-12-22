@@ -354,7 +354,7 @@ CCRSACryptorCrypt(CCRSACryptorRef rsaKey, const void *in, size_t inLen, void *ou
     }
 
     __Require_Action(rc == CCERR_OK, out, retval = kCCParamError);
-    ccn_write_uint_padded(n, buf, len, out);
+    ccn_write_uint_padded(n, buf, keysizeBytes, out);
 
     retval = kCCSuccess;
     *outLen = keysizeBytes;
