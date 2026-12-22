@@ -295,6 +295,12 @@ static inline CCCryptorStatus ccSetIV(CCCryptor *ref, const void *iv, size_t ivL
     return kCCSuccess;
 }
 
+static inline void ccClearContext(CCCryptor *ref, int direction) {
+    if(ref->ctx[direction].data == NULL) return;
+    cc_clear(ref->modeDesc->mode_get_ctx_size(ref->symMode[direction]), ref->ctx[direction].data);
+    free(ref->ctx[direction].data);
+}
+
 static inline void ccClearCryptor(CCCryptor *ref) {
     cc_clear(sizeof(ref->buffptr), ref->buffptr);
     CCOperation op = ref->op;
@@ -304,13 +310,11 @@ static inline void ccClearCryptor(CCCryptor *ref) {
     switch(op) {
         case kCCEncrypt:
         case kCCDecrypt:
-            cc_clear(ref->modeDesc->mode_get_ctx_size(ref->symMode[ref->op]), ref->ctx[ref->op].data);
-            free(ref->ctx[ref->op].data);
+            ccClearContext(ref, ref->op);
             break;
         case kCCBoth:
             for(int i = 0; i<2; i++) {
-                cc_clear(ref->modeDesc->mode_get_ctx_size(ref->symMode[i]), ref->ctx[i].data);
-                free(ref->ctx[i].data);
+                ccClearContext(ref, i);
             }
             break;
     }
@@ -488,7 +492,7 @@ CCCryptorStatus CCCryptorCreateWithMode(
         key = alignedKey;
     }
 
-    if((cryptor = (CCCryptor *)malloc(DEFAULT_CRYPTOR_MALLOC)) == NULL) {
+    if((cryptor = (CCCryptor *)calloc(1, DEFAULT_CRYPTOR_MALLOC)) == NULL) {
         retval = kCCMemoryFailure;
         goto out;
     }
