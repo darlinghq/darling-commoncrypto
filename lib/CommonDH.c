@@ -40,6 +40,8 @@
 
 typedef ccdh_full_ctx_t CCDH;
 
+// Darling's CCDHCreate is in CommonDHLegacy.c
+#ifndef DARLING
 CCDHRef
 CCDHCreate(CCDHParameters dhParameter)
 {
@@ -62,6 +64,7 @@ error:
     free(retval);
     return NULL;
 }
+#endif
 
 void
 CCDHRelease(CCDHRef ref)

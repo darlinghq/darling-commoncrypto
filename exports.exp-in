@@ -98,6 +98,11 @@ _CCCryptorUpdate
 _CCDHComputeKey
 _CCDHCreate
 _CCDHGenerateKey
+_CCDHParametersCreateFromData
+_CCDHParametersCreateFromPKCS3
+_CCDHParametersPKCS3EncodeLength
+_CCDHParametersPKCS3Encode
+_CCDHParametersRelease
 _CCDHRelease
 _CCDeriveKey
 _CCHKDFExtract
@@ -224,6 +229,8 @@ _ccDRBGGetRngState
 _ccDevRandomGetRngState
 _kCCRandomDefault
 _kCCRandomDevRandom
+_kCCDHRFC2409Group2
+_kCCDHRFC3526Group5
 _CCDigestBlockSize
 _MD5Final
 _CNCRC

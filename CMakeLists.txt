@@ -69,6 +69,7 @@ add_circular(commonCrypto FAT PPC PPC_STRICT
 	lib/CommonCryptorChaCha20.c
 	lib/CommonCryptorChaCha20Poly1305.c
 	lib/CommonDH.c
+	lib/CommonDHLegacy.c
 	lib/CommonDigest.c
 	lib/CommonECCryptor.c
 	lib/CommonCryptorGCM.c
