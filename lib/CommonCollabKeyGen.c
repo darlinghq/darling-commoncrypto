@@ -198,7 +198,7 @@ CCCKGConvertNativeToECCryptor(ccec_const_cp_t cp, ccec_full_ctx_t P, CCECKeyType
 
     // Import into a CCECCryptor.
     CCCryptorStatus rv = CCECCryptorImportKey(kCCImportKeyBinary, key_data, key_size, keyType, key);
-    cc_clear(sizeof(key_data), key_data);
+    cc_clear(key_size, key_data);
     free(key_data);
     return rv;
 }
@@ -296,7 +296,12 @@ CCCKG2ContextCreate(CCCKG2Params params, ccckg2_ctx_t *ctx)
         return kCCMemoryFailure;
     }
 
-    return CCCKGMapReturnCode(ccckg2_init(*ctx, (ccckg2_params_t)params));
+    CCCryptorStatus rv = CCCKGMapReturnCode(ccckg2_init(*ctx, (ccckg2_params_t)params));
+    if (rv != kCCSuccess) {
+        free(*ctx);
+    }
+
+    return rv;
 }
 
 CCCryptorStatus
