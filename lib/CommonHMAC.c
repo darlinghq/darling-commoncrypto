@@ -23,6 +23,7 @@
 
 // #define COMMON_HMAC_FUNCTIONS
 #include <stdlib.h>
+#include <stddef.h>
 #include <CommonCrypto/CommonHMAC.h>
 #include <CommonCrypto/CommonHMacSPI.h>
 #include <CommonCrypto/CommonDigest.h>
@@ -55,6 +56,13 @@ typedef struct {
     cchmac_ctx_decl(HMAC_MAX_STATE_SIZE, HMAC_MAX_BLOCK_SIZE, ctx);
 #endif
 } _NewHmacContext;
+
+// The size of a heap context depends on the digest
+static size_t
+heapHmacContextSize(const struct ccdigest_info *di)
+{
+    return CC_MAX(sizeof(_NewHmacContext), offsetof(_NewHmacContext, ctx) + cchmac_di_size(di));
+}
 
 
 typedef struct {
@@ -146,7 +154,7 @@ void CCHmacFinal(
 void
 CCHmacDestroy(CCHmacContextRef ctx)
 {
-	cc_clear(sizeof(_NewHmacContext), ctx);
+	cc_clear(heapHmacContextSize(((_NewHmacContext *)ctx)->di), ctx);
     free(ctx);
 }
 
@@ -193,15 +201,15 @@ CCHmacCreate(CCDigestAlg alg, const void *key, size_t keyLength)
     
     CC_DEBUG_LOG("Entering\n");
 	/* if this fails, it's time to adjust CC_HMAC_CONTEXT_SIZE */
-    if((hmacCtx = malloc(sizeof(_NewHmacContext))) == NULL) return NULL;
-
-	cc_clear(sizeof(_NewHmacContext), hmacCtx);
-
-    if((hmacCtx->di = CCDigestGetDigestInfo(alg)) == NULL) {
+    const struct ccdigest_info *di = CCDigestGetDigestInfo(alg);
+    if(di == NULL) {
         CC_DEBUG_LOG( "CCHMac Unknown Digest %d\n");
-        free(hmacCtx);
         return NULL;
-	}
+    }
+    if((hmacCtx = malloc(heapHmacContextSize(di))) == NULL) return NULL;
+
+	cc_clear(heapHmacContextSize(di), hmacCtx);
+    hmacCtx->di = di;
     
     cchmac_init(hmacCtx->di, hmacCtx->ctx, keyLength, key);
 	return (CCHmacContextRef) hmacCtx;
@@ -218,9 +226,10 @@ CCHmacClone(CCHmacContextRef ctx) {
     
     CC_DEBUG_LOG("Entering\n");
 	/* if this fails, it's time to adjust CC_HMAC_CONTEXT_SIZE */
-    if((hmacCtx = malloc(sizeof(_NewHmacContext))) == NULL) return NULL;
+    size_t size = heapHmacContextSize(((_NewHmacContext *)ctx)->di);
+    if((hmacCtx = malloc(size)) == NULL) return NULL;
 
-	memcpy(hmacCtx, ctx, sizeof(_NewHmacContext));
+	memcpy(hmacCtx, ctx, size);
 	return (CCHmacContextRef) hmacCtx;
 }
 
