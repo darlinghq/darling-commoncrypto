@@ -93,9 +93,13 @@ CCCKGContextCreate(size_t nbits, CCDigestAlgorithm alg, ccckg_ctx_t *ctx)
     }
 
     struct ccrng_state *rng = ccDRBGGetRngState();
-    ccckg_init(*ctx, cp, di, rng);
+    // Darling's corecrypto has no CKG and fails here
+    CCCryptorStatus rv = CCCKGMapReturnCode(ccckg_init(*ctx, cp, di, rng));
+    if (rv != kCCSuccess) {
+        free(*ctx);
+    }
 
-    return kCCSuccess;
+    return rv;
 }
 
 CCCryptorStatus
