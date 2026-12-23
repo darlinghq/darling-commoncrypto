@@ -2,7 +2,7 @@
 
 ## Upstream URL
 
-https://github.com/apple-oss-distributions/CommonCrypto/tree/CommonCrypto-60178.120.3
+https://github.com/apple-oss-distributions/CommonCrypto/tree/CommonCrypto-600035
 
 ## Updating Source
 
